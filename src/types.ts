@@ -14,6 +14,7 @@ export interface CenterStone {
   setting: string;
   type: string;
   origin: string;
+  isSpecialtyCut?: boolean;
 }
 
 export interface MeleeItem {
@@ -275,6 +276,7 @@ export interface AppSettings {
   
   centerStoneRates: CenterStoneRates;
   centerStoneRawRates: CenterStoneRates;
+  specialtyCutPricePerCt?: number;
   rawCostRates: {
     melee: number;
     fancy: number;

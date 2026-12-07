@@ -219,6 +219,48 @@ function StoneShapeIcon({
         </>
       );
     }
+    if (normalized.includes('portuguese')) {
+      return (
+        <>
+          <circle cx="12" cy="12" r="8.8" fill="currentColor" fillOpacity="0.18" />
+          <circle cx="12" cy="12" r="5.6" strokeWidth="1.05" strokeOpacity="0.65" />
+          <circle cx="12" cy="12" r="2.5" strokeWidth="1.05" strokeOpacity="0.65" />
+        </>
+      );
+    }
+    if (normalized.includes('sakura')) {
+      return (
+        <>
+          <circle cx="12" cy="12" r="8.8" fill="currentColor" fillOpacity="0.18" />
+          <path d="M12 5.5 L13.8 10.2 L18.5 10.2 L14.7 13.1 L16.1 17.8 L12 14.9 L7.9 17.8 L9.3 13.1 L5.5 10.2 L10.2 10.2 Z" strokeWidth="1.1" strokeOpacity="0.75" />
+        </>
+      );
+    }
+    if (normalized.includes('old mine')) {
+      return (
+        <>
+          <rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor" fillOpacity="0.18" />
+          <rect x="7.5" y="7.5" width="9" height="9" rx="2" strokeWidth="1.15" strokeOpacity="0.65" />
+          <circle cx="12" cy="12" r="1.5" strokeWidth="1.1" strokeOpacity="0.7" />
+        </>
+      );
+    }
+    if (normalized.includes('old european') || normalized.includes('rose')) {
+      return (
+        <>
+          <circle cx="12" cy="12" r="8.8" fill="currentColor" fillOpacity="0.18" />
+          <polygon points="12,5.5 17.6,8.8 17.6,15.2 12,18.5 6.4,15.2 6.4,8.8" strokeWidth="1.1" strokeOpacity="0.7" />
+        </>
+      );
+    }
+    if (normalized.includes('colored')) {
+      return (
+        <>
+          <polygon points="12,3 20,9.5 17,20 7,20 4,9.5" fill="currentColor" fillOpacity="0.18" />
+          <polygon points="12,7 16.2,10.5 14.6,16.5 9.4,16.5 7.8,10.5" strokeWidth="1.1" strokeOpacity="0.7" />
+        </>
+      );
+    }
     if (normalized.includes('baguette')) {
       return (
         <>
@@ -349,6 +391,9 @@ function getQuoteTransactionScore(tx: QuoteTransaction, queryWords: string[], fu
     const csType = (r.centerStone?.type || "").toLowerCase();
     const csOrigin = (r.centerStone?.origin || "").toLowerCase();
     const csSetting = (r.centerStone?.setting || "").toLowerCase();
+    const centerStonesArrayText = Array.isArray(r.centerStones)
+      ? r.centerStones.map(cs => `${cs.carats || ''} ${cs.shape || ''} ${cs.type || ''} ${cs.origin || ''} ${cs.setting || ''}`).join(' ').toLowerCase()
+      : '';
 
     const clientStonesText = r.clientStones?.map(c => `${c.qty} ${c.type} ${c.carats}`).join(" ").toLowerCase() || "";
     const designNotesText = r.designNotes?.map(n => n.text).join(" ").toLowerCase() || "";
@@ -360,7 +405,7 @@ function getQuoteTransactionScore(tx: QuoteTransaction, queryWords: string[], fu
     const mbSize = r.mbSize || "";
     const mbWidth = r.mbWidth || "";
 
-    const ringCombined = `${category} ${material} ${metalColor} ${goldKarat} ${engraving} ${csCarats} ${csShape} ${csType} ${csOrigin} ${csSetting} ${clientStonesText} ${designNotesText} ${tbShape} ${tbSizeRound} ${tbCarats} ${mbSize} ${mbWidth}`.toLowerCase();
+    const ringCombined = `${category} ${material} ${metalColor} ${goldKarat} ${engraving} ${csCarats} ${csShape} ${csType} ${csOrigin} ${csSetting} ${centerStonesArrayText} ${clientStonesText} ${designNotesText} ${tbShape} ${tbSizeRound} ${tbCarats} ${mbSize} ${mbWidth}`.toLowerCase();
     ringDetailsText += " " + ringCombined;
 
     const ringMatchesAll = queryWords.every(word => ringCombined.includes(word));

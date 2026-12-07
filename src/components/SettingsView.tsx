@@ -77,6 +77,7 @@ export default function SettingsView({
       { minWidth: 2.0, maxWidth: 4.0, multiplier: 1.4 }
     ],
     tennisDiamondPricePerCt: settings.tennisDiamondPricePerCt !== undefined ? settings.tennisDiamondPricePerCt : 600,
+    specialtyCutPricePerCt: settings.specialtyCutPricePerCt !== undefined ? settings.specialtyCutPricePerCt : 500,
     retailRepairPricing: settings.retailRepairPricing || DEFAULT_RETAIL_REPAIR_PRICING,
     cancellationPolicy: {
       ...DEFAULT_CANCELLATION_POLICY,
@@ -100,6 +101,7 @@ export default function SettingsView({
       isSyncingFromPropRef.current = true;
       setLocalSettings({
         ...settings,
+        specialtyCutPricePerCt: settings.specialtyCutPricePerCt !== undefined ? settings.specialtyCutPricePerCt : 500,
         wholesaleProfiles: settings.wholesaleProfiles || [],
         cancellationPolicy: {
           ...DEFAULT_CANCELLATION_POLICY,
@@ -1575,6 +1577,32 @@ export default function SettingsView({
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Specialty Cuts Per-Carat Backend Surcharge */}
+              <div className="mt-4 pt-4 border-t border-slate-100">
+                <div className="p-4 bg-amber-50/70 rounded-xl border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles size={14} className="text-amber-600 shrink-0" />
+                      <h5 className="text-xs font-black text-amber-950 uppercase tracking-wider">Specialty Cuts Surcharge ($ / ct)</h5>
+                    </div>
+                    <p className="text-[11px] text-amber-900/75">
+                      Automatically added per carat on the back end when a Specialty Cut (Portuguese Cut, Sakura Cut, Colored Stones, Old Mine Cut, etc.) is selected in Retail intake.
+                    </p>
+                  </div>
+                  <div className="sm:w-40 shrink-0">
+                    <label className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block mb-1">Add-On / Carat ($)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      className="w-full bg-white border border-amber-300 p-2 rounded-lg text-xs font-black text-slate-900 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
+                      value={localSettings.specialtyCutPricePerCt !== undefined ? localSettings.specialtyCutPricePerCt : 500}
+                      onChange={(e) => handleTopLevelSetting('specialtyCutPricePerCt', e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 

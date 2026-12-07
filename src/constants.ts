@@ -126,6 +126,16 @@ export const FANCY_SHAPES: Record<string, FancyShapeSize[]> = {
 };
 
 export const CENTER_SHAPES = ['Round', 'Princess', 'Oval', 'Pear', 'Emerald', 'Marquise', 'Cushion', 'Radiant'];
+export const SPECIALTY_CUTS = [
+  'Portuguese Cut',
+  'Sakura Cut',
+  'Colored Stones',
+  'Old Mine Cut',
+  'Old European Cut',
+  'Rose Cut',
+  'Asscher Cut',
+  'Heart Cut'
+];
 export const SETTING_STYLES = ['Round Prongs', 'Sharp Prongs', 'Shortened Sharp', 'Bezel Set'];
 
 export const PURITY_OPTIONS: Record<MaterialType, number[]> = {
@@ -205,6 +215,7 @@ export const DEFAULT_SETTINGS = {
     Emerald: { Natural: 3000, Lab: 1250 },
     Topaz: { Natural: 300, Lab: 1250 }
   },
+  specialtyCutPricePerCt: 500,
   centerStoneRawRates: {
     Diamond: { Natural: 4000, Lab: 800 },
     Sapphire: { Natural: 1000, Lab: 200 },

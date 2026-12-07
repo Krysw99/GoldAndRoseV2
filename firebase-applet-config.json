@@ -7,5 +7,6 @@
   "storageBucket": "gen-lang-client-0220551398.firebasestorage.app",
   "messagingSenderId": "554688163297",
   "measurementId": "",
-  "oAuthClientId": "554688163297-s4gm79mbdslldrpghe578egnp3fst1j5.apps.googleusercontent.com"
+  "oAuthClientId": "554688163297-s4gm79mbdslldrpghe578egnp3fst1j5.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
 }

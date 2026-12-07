@@ -4,7 +4,22 @@
  */
 
 import { CategoryType, JewelryItem, QuoteSession, ScrapItem, AppSettings, ScrapTransaction, RingTierId, MaterialType } from './types';
-import { DENSITIES, FANCY_SHAPES, ROUND_MELEE, TROY_ONCE_GRAMS, RING_TIERS, DEFAULT_RING_TIER_GRAMS } from './constants';
+import { DENSITIES, FANCY_SHAPES, ROUND_MELEE, TROY_ONCE_GRAMS, RING_TIERS, DEFAULT_RING_TIER_GRAMS, SPECIALTY_CUTS } from './constants';
+
+export function isSpecialtyCenterStone(cs?: { shape?: string; isSpecialtyCut?: boolean } | null): boolean {
+  if (!cs) return false;
+  if (cs.isSpecialtyCut === true) return true;
+  const shape = (cs.shape || '').trim();
+  return SPECIALTY_CUTS.includes(shape);
+}
+
+export function getSpecialtyCutSurchargePerCt(settings?: AppSettings): number {
+  const val = settings?.specialtyCutPricePerCt;
+  if (val !== undefined && val !== null && !isNaN(Number(val))) {
+    return Number(val);
+  }
+  return 500;
+}
 
 export function genId(): string {
   return Math.random().toString(36).substring(2, 11);
@@ -1177,13 +1192,16 @@ export function calculateRingCost(r: JewelryItem, settings: AppSettings, spotPri
     });
     
     let cC = 0;
+    const specialtySurchargePerCt = getSpecialtyCutSurchargePerCt(settings);
     if (['customRing', 'pendant', 'earrings'].includes(r.category)) {
       if (r.centerStones && r.centerStones.length > 0) {
         r.centerStones.forEach(cs => {
           if (cs.carats) {
             const cts = Number(cs.carats);
             if (cs.type && cs.origin) {
-              cC += cts * Number(settings.centerStoneRates[cs.type]?.[cs.origin] ?? 1000);
+              const baseRate = Number(settings.centerStoneRates[cs.type]?.[cs.origin] ?? 1000);
+              const extraRate = isSpecialtyCenterStone(cs) ? specialtySurchargePerCt : 0;
+              cC += cts * (baseRate + extraRate);
             }
           }
         });
@@ -1191,13 +1209,17 @@ export function calculateRingCost(r: JewelryItem, settings: AppSettings, spotPri
         if (r.centerStone?.carats) {
           const cts = Number(r.centerStone.carats);
           if (r.centerStone.type && r.centerStone.origin) {
-            cC += cts * Number(settings.centerStoneRates[r.centerStone.type]?.[r.centerStone.origin] ?? 1000);
+            const baseRate = Number(settings.centerStoneRates[r.centerStone.type]?.[r.centerStone.origin] ?? 1000);
+            const extraRate = isSpecialtyCenterStone(r.centerStone) ? specialtySurchargePerCt : 0;
+            cC += cts * (baseRate + extraRate);
           }
         }
         if (r.category === 'earrings' && r.centerStone2?.carats) {
           const cts = Number(r.centerStone2.carats);
           if (r.centerStone2.type && r.centerStone2.origin) {
-            cC += cts * Number(settings.centerStoneRates[r.centerStone2.type]?.[r.centerStone2.origin] ?? 1000);
+            const baseRate = Number(settings.centerStoneRates[r.centerStone2.type]?.[r.centerStone2.origin] ?? 1000);
+            const extraRate = isSpecialtyCenterStone(r.centerStone2) ? specialtySurchargePerCt : 0;
+            cC += cts * (baseRate + extraRate);
           }
         }
       }

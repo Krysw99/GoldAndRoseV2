@@ -11,18 +11,19 @@ import {
   Crop, PenTool, Printer, Coins, ShieldCheck, Layers, Scale, Eye, EyeOff
 } from 'lucide-react';
 import { 
-  QuoteSession, JewelryItem, MeleeItem, FancyItem, ClientStoneItem, 
+  QuoteSession, JewelryItem, CenterStone, MeleeItem, FancyItem, ClientStoneItem, 
   AddonItem, DesignNote, AppSettings, CategoryType, MaterialType, MetalColorType, StoneSourceType,
   ScrapTransaction, RingTierId
 } from '../types';
 import { 
-  CENTER_SHAPES, FANCY_SHAPES, ROUND_MELEE, SETTING_STYLES, PURITY_OPTIONS,
+  CENTER_SHAPES, SPECIALTY_CUTS, FANCY_SHAPES, ROUND_MELEE, SETTING_STYLES, PURITY_OPTIONS,
   RING_TIERS, DEFAULT_RING_TIER_GRAMS
 } from '../constants';
 import { 
   getEmptyRing, getTennisEstimates, calculateBandWeight, 
   calculateRingCost, calculateRawCost, hasRingData, compressImage, formatPhoneNumber,
-  compileSessionCost, getTierGrams, getAdjustedTierGrams, getTierLabel, calculateTierPrice
+  compileSessionCost, getTierGrams, getAdjustedTierGrams, getTierLabel, calculateTierPrice,
+  isSpecialtyCenterStone
 } from '../utils';
 import { printElement } from '../utils/printHelper';
 import { playClickSound } from '../utils/audio';
@@ -844,6 +845,106 @@ function DiamondShapeIcon({ shape, className = "w-full h-full text-brand-gold" }
     );
   }
 
+  if (normShape.includes('portuguese')) {
+    return (
+      <svg viewBox="0 0 100 100" className={className} fill="none">
+        <circle cx="50" cy="50" r="44" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <circle cx="50" cy="50" r="32" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <polygon points="50,24 63,31 73,44 73,56 63,69 50,76 37,69 27,56 27,44 37,31" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <circle cx="50" cy="50" r="14" stroke={facetStroke} strokeWidth="2" strokeOpacity={facetOpacity} />
+        <line x1="50" y1="6" x2="50" y2="36" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+        <line x1="50" y1="94" x2="50" y2="64" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+        <line x1="6" y1="50" x2="36" y2="50" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+        <line x1="94" y1="50" x2="64" y2="50" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+        <line x1="19" y1="19" x2="40" y2="40" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+        <line x1="81" y1="19" x2="60" y2="40" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+        <line x1="19" y1="81" x2="40" y2="60" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+        <line x1="81" y1="81" x2="60" y2="60" stroke={facetStroke} strokeWidth="1.8" strokeOpacity="0.65" />
+      </svg>
+    );
+  }
+
+  if (normShape.includes('sakura')) {
+    return (
+      <svg viewBox="0 0 100 100" className={className} fill="none">
+        <circle cx="50" cy="50" r="44" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <path d="M50 18 C58 28, 60 39, 50 47 C40 39, 42 28, 50 18 Z" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <path d="M80 40 C68 41, 58 46, 53 51 C61 57, 72 54, 80 40 Z" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <path d="M68 77 C64 65, 57 57, 51 54 C48 64, 54 73, 68 77 Z" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <path d="M32 77 C46 73, 52 64, 49 54 C43 57, 36 65, 32 77 Z" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <path d="M20 40 C28 54, 39 57, 47 51 C42 46, 32 41, 20 40 Z" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <circle cx="50" cy="50" r="5" stroke={facetStroke} strokeWidth="2.2" />
+      </svg>
+    );
+  }
+
+  if (normShape.includes('old mine')) {
+    return (
+      <svg viewBox="0 0 100 100" className={className} fill="none">
+        <rect x="10" y="10" width="80" height="80" rx="22" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <rect x="30" y="30" width="40" height="40" rx="8" stroke={facetStroke} strokeWidth="3" strokeOpacity={facetOpacity} />
+        <circle cx="50" cy="50" r="8" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <line x1="16" y1="16" x2="32" y2="32" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <line x1="84" y1="16" x2="68" y2="32" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <line x1="16" y1="84" x2="32" y2="68" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <line x1="84" y1="84" x2="68" y2="68" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+      </svg>
+    );
+  }
+
+  if (normShape.includes('old european') || normShape.includes('rose')) {
+    return (
+      <svg viewBox="0 0 100 100" className={className} fill="none">
+        <circle cx="50" cy="50" r="44" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <polygon points="50,22 74,36 74,64 50,78 26,64 26,36" stroke={facetStroke} strokeWidth="2.8" strokeOpacity={facetOpacity} />
+        <circle cx="50" cy="50" r="9" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <line x1="50" y1="6" x2="50" y2="22" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="50" y1="94" x2="50" y2="78" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="12" y1="28" x2="26" y2="36" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="88" y1="28" x2="74" y2="36" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="12" y1="72" x2="26" y2="64" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="88" y1="72" x2="74" y2="64" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+      </svg>
+    );
+  }
+
+  if (normShape.includes('asscher')) {
+    return (
+      <svg viewBox="0 0 100 100" className={className} fill="none">
+        <polygon points="24,8 76,8 92,24 92,76 76,92 24,92 8,76 8,24" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <polygon points="32,20 68,20 80,32 80,68 68,80 32,80 20,68 20,32" stroke={facetStroke} strokeWidth="2.8" strokeOpacity={facetOpacity} />
+        <polygon points="40,32 60,32 68,40 68,60 60,68 40,68 32,60 32,40" stroke={facetStroke} strokeWidth="2.5" strokeOpacity={facetOpacity} />
+        <line x1="8" y1="24" x2="32" y2="40" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="92" y1="24" x2="68" y2="40" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="92" y1="76" x2="68" y2="60" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="8" y1="76" x2="32" y2="60" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+      </svg>
+    );
+  }
+
+  if (normShape.includes('heart')) {
+    return (
+      <svg viewBox="0 0 100 100" className={className} fill="none">
+        <path d="M50 88 C50 88 10 62 10 34 C10 18 22 10 35 10 C43 10 48 15 50 21 C52 15 57 10 65 10 C78 10 90 18 90 34 C90 62 50 88 50 88 Z" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <path d="M50 70 C50 70 25 53 25 36 C25 27 31 22 38 22 C44 22 48 26 50 30 C52 26 56 22 62 22 C69 22 75 27 75 36 C75 53 50 70 50 70 Z" stroke={facetStroke} strokeWidth="2.6" strokeOpacity={facetOpacity} />
+      </svg>
+    );
+  }
+
+  if (normShape.includes('colored')) {
+    return (
+      <svg viewBox="0 0 100 100" className={className} fill="none">
+        <polygon points="50,6 88,36 74,90 26,90 12,36" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <polygon points="50,24 72,42 64,74 36,74 28,42" stroke={facetStroke} strokeWidth="2.8" strokeOpacity={facetOpacity} />
+        <line x1="50" y1="6" x2="50" y2="24" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="88" y1="36" x2="72" y2="42" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="74" y1="90" x2="64" y2="74" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="26" y1="90" x2="36" y2="74" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+        <line x1="12" y1="36" x2="28" y2="42" stroke={facetStroke} strokeWidth="2.2" strokeOpacity={facetOpacity} />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 2L2 12h20L12 2z" />
@@ -1393,6 +1494,12 @@ export default function QuoteCalculator({
     if (!activeRing) return;
     const current = activeRing.centerStones || [];
     updateActiveRing('centerStones', current.map((cs, i) => i === idx ? { ...cs, [field]: value } : cs));
+  };
+
+  const updateCenterStoneRowFields = (idx: number, patch: Partial<CenterStone>) => {
+    if (!activeRing) return;
+    const current = activeRing.centerStones || [];
+    updateActiveRing('centerStones', current.map((cs, i) => i === idx ? { ...cs, ...patch } : cs));
   };
 
   // Multi-item lists mutations
@@ -4276,7 +4383,9 @@ export default function QuoteCalculator({
                     </button>
                   </div>
 
-                  {activeRing.centerStones && activeRing.centerStones.map((cs, idx) => (
+                  {activeRing.centerStones && activeRing.centerStones.map((cs, idx) => {
+                    const isSpecialtyActive = !isWholesale && isSpecialtyCenterStone(cs);
+                    return (
                     <div key={idx} className="space-y-3 p-4 bg-amber-50/20 rounded-2xl border border-amber-200/40 mt-2 relative group/item">
                       <div className="flex justify-between items-center mb-1 border-b border-amber-100/40 pb-2">
                         <span className="text-[10px] font-extrabold text-amber-800 uppercase tracking-widest flex items-center gap-1">
@@ -4311,21 +4420,114 @@ export default function QuoteCalculator({
                             {Object.keys(settings.centerStoneRates).map(st => <option key={st} value={st}>{st}</option>)}
                           </select>
                         </div>
-                        <div>
-                          <label className="text-[9px] font-bold text-amber-800/60 block mb-0.5 uppercase tracking-wide">Shape (Cut)</label>
-                          <div className="flex gap-1.5 items-center">
-                            <select
-                              className="flex-1 min-w-0 bg-white border border-amber-200 p-2 rounded-lg text-xs font-bold focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
-                              value={cs.shape}
-                              onChange={(e) => updateCenterStoneRow(idx, 'shape', e.target.value)}
-                            >
-                              {CENTER_SHAPES.map(s => <option key={s} value={s}>{s}</option>)}
-                            </select>
-                            <div className="w-9 h-9 flex items-center justify-center bg-amber-50/80 border border-amber-200 rounded-lg shrink-0 p-1.5 text-amber-600 shadow-sm" title={cs.shape}>
-                              <DiamondShapeIcon shape={cs.shape} className="w-full h-full" />
+
+                        {!isWholesale ? (
+                          <div className="col-span-2 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <label className="text-[9px] font-bold text-amber-800/60 uppercase tracking-wide">Shape / Cut</label>
+                              <div className="inline-flex rounded-lg bg-amber-100/70 p-0.5 border border-amber-200/80">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    playClickSound('click');
+                                    const nextShape = CENTER_SHAPES.includes(cs.shape) ? cs.shape : 'Round';
+                                    updateCenterStoneRowFields(idx, { isSpecialtyCut: false, shape: nextShape });
+                                  }}
+                                  className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                                    !isSpecialtyActive
+                                      ? 'bg-white text-amber-950 shadow-xs'
+                                      : 'text-amber-800/70 hover:text-amber-950'
+                                  }`}
+                                >
+                                  Standard Cuts
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    playClickSound('click');
+                                    const nextShape = SPECIALTY_CUTS.includes(cs.shape) ? cs.shape : SPECIALTY_CUTS[0];
+                                    updateCenterStoneRowFields(idx, { isSpecialtyCut: true, shape: nextShape });
+                                  }}
+                                  className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer ${
+                                    isSpecialtyActive
+                                      ? 'bg-amber-900 text-amber-50 shadow-xs'
+                                      : 'text-amber-800/70 hover:text-amber-950'
+                                  }`}
+                                >
+                                  <Sparkles size={10} />
+                                  Specialty Cuts
+                                </button>
+                              </div>
+                            </div>
+
+                            {!isSpecialtyActive ? (
+                              <div className="flex gap-1.5 items-center">
+                                <select
+                                  className="flex-1 min-w-0 bg-white border border-amber-200 p-2 rounded-lg text-xs font-bold focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                                  value={CENTER_SHAPES.includes(cs.shape) ? cs.shape : 'Round'}
+                                  onChange={(e) => updateCenterStoneRowFields(idx, { isSpecialtyCut: false, shape: e.target.value })}
+                                >
+                                  {CENTER_SHAPES.map(s => <option key={s} value={s}>{s}</option>)}
+                                </select>
+                                <div className="w-9 h-9 flex items-center justify-center bg-amber-50/80 border border-amber-200 rounded-lg shrink-0 p-1.5 text-amber-600 shadow-sm" title={cs.shape}>
+                                  <DiamondShapeIcon shape={cs.shape} className="w-full h-full" />
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="space-y-2 bg-white/80 p-2.5 rounded-xl border border-amber-200/80">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-8 h-8 flex items-center justify-center bg-amber-50 border border-amber-200 rounded-lg shrink-0 p-1 text-amber-700" title={cs.shape}>
+                                    <DiamondShapeIcon shape={cs.shape} className="w-full h-full" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700/80 block">Selected Specialty Cut</span>
+                                    <span className="text-xs font-extrabold text-amber-950 truncate block">{cs.shape}</span>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-1.5">
+                                  {SPECIALTY_CUTS.map((cut) => {
+                                    const selected = cs.shape === cut;
+                                    return (
+                                      <button
+                                        key={cut}
+                                        type="button"
+                                        onClick={() => {
+                                          playClickSound('click');
+                                          updateCenterStoneRowFields(idx, { isSpecialtyCut: true, shape: cut });
+                                        }}
+                                        className={`px-2.5 py-2 rounded-lg text-[11px] font-bold text-left border transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                                          selected
+                                            ? 'bg-amber-900 text-white border-amber-900 shadow-xs'
+                                            : 'bg-white text-slate-700 border-amber-200/70 hover:bg-amber-50 hover:border-amber-300'
+                                        }`}
+                                      >
+                                        <span className="truncate">{cut}</span>
+                                        {selected && <Check size={12} className="shrink-0 text-amber-300" />}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div>
+                            <label className="text-[9px] font-bold text-amber-800/60 block mb-0.5 uppercase tracking-wide">Shape (Cut)</label>
+                            <div className="flex gap-1.5 items-center">
+                              <select
+                                className="flex-1 min-w-0 bg-white border border-amber-200 p-2 rounded-lg text-xs font-bold focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                                value={cs.shape}
+                                onChange={(e) => updateCenterStoneRow(idx, 'shape', e.target.value)}
+                              >
+                                {CENTER_SHAPES.map(s => <option key={s} value={s}>{s}</option>)}
+                              </select>
+                              <div className="w-9 h-9 flex items-center justify-center bg-amber-50/80 border border-amber-200 rounded-lg shrink-0 p-1.5 text-amber-600 shadow-sm" title={cs.shape}>
+                                <DiamondShapeIcon shape={cs.shape} className="w-full h-full" />
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
+
                         <div>
                           <label className="text-[9px] font-bold text-amber-800/60 block mb-0.5 uppercase tracking-wide">Setting Style</label>
                           <select
@@ -4336,7 +4538,7 @@ export default function QuoteCalculator({
                             {SETTING_STYLES.map(s => <option key={s} value={s}>{s}</option>)}
                           </select>
                         </div>
-                        <div className="col-span-2">
+                        <div className={isWholesale ? 'col-span-2' : ''}>
                           <label className="text-[9px] font-bold text-amber-800/60 block mb-0.5 uppercase tracking-wide">Origin</label>
                           <select
                             className="w-full bg-white border border-amber-200 p-2 rounded-lg text-xs font-bold focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
@@ -4349,7 +4551,7 @@ export default function QuoteCalculator({
                         </div>
                       </div>
                     </div>
-                  ))}
+                  );})}
                 </div>
               )}
 
