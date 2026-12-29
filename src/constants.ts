@@ -251,14 +251,6 @@ export const DEFAULT_SETTINGS = {
   storeAddress: "4501 North Rd #209, Burnaby, BC V3N 4J5",
   storeContact: "info@goldandrosejewellery.com | (604) 420-9077",
   
-  wixStoreUrl: "https://www.goldandrosejewellery.com",
-  wixAccessToken: "",
-  wixIntegrationMode: "deeplink",
-  wixWebhookUrl: "",
-  wixProductId: "",
-  wixBaseUnitPrice: 1.00,
-  wixCartSlug: "/cart-page",
-  
   retailGoldPremium: 100,
   retailSilverPremium: 20,
   retailPlatinumPremium: 100,

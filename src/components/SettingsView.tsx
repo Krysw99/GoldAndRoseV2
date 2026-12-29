@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { 
   Save, Download, Trash2, Calendar, Settings, ShieldAlert, ShieldCheck, Key, 
   DollarSign, Wrench, Gem, HardDrive, EyeOff, Eye, Upload, FileJson,
-  Building, ShoppingBag, Globe, Plus, Edit, RefreshCw, Check, Cloud, Coins,
+  Building, Globe, Plus, Edit, RefreshCw, Check, Cloud, Coins,
   Layers, Sparkles, Scale, Flame, Hammer, Clock, RotateCcw, ExternalLink
 } from 'lucide-react';
 import { AppSettings, RepairPricingSettings, ScrapTransaction, QuoteTransaction, RingTierId, DepositCancellationPolicySettings } from '../types';
@@ -346,8 +346,7 @@ export default function SettingsView({
     // If the key is a known string field, don't touch it
     const stringFields = [
       'id', 'name', 'storeName', 'storeSubName', 'storeAddress', 'storeContact', 
-      'wixStoreUrl', 'wixCartSlug', 'wixIntegrationMode', 'wixAccessToken', 
-      'wixProductId', 'wixWebhookUrl', 'refundProcessingDays', 'refundPolicyMode'
+      'refundProcessingDays', 'refundPolicyMode'
     ];
     if (key && stringFields.includes(key)) {
       return obj;
@@ -1021,111 +1020,6 @@ export default function SettingsView({
                     onChange={(e) => setLocalSettings(prev => ({ ...prev, storeContact: e.target.value }))}
                   />
                 </div>
-              </div>
-            </div>
-
-            {/* Wix Store checkout integration details */}
-            <div className="bg-white p-5 rounded-2xl border border-sky-100 shadow-xs space-y-4">
-              <div className="flex items-center gap-2 border-b border-sky-100 pb-2.5">
-                <div className="p-1.5 bg-sky-100 text-sky-800 rounded-lg">
-                  <ShoppingBag size={15} />
-                </div>
-                <div>
-                  <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">Wix Store Checkout Integration</h4>
-                  <p className="text-[11px] text-slate-500">Deep-link bespoke custom estimates directly into your online Wix cart.</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Wix Store Domain / URL</label>
-                  <input
-                    type="text"
-                    className="w-full bg-slate-50 border border-slate-300 p-2.5 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all"
-                    value={localSettings.wixStoreUrl ?? ""}
-                    placeholder="https://www.goldandrosejewellery.com"
-                    onChange={(e) => setLocalSettings(prev => ({ ...prev, wixStoreUrl: e.target.value }))}
-                  />
-                  <span className="text-[10px] text-slate-400 mt-1 block">Base URL used for constructing direct customer cart links.</span>
-                </div>
-                
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Wix Shopping Cart Page Slug</label>
-                  <input
-                    type="text"
-                    className="w-full bg-slate-50 border border-slate-300 p-2.5 rounded-xl text-xs font-bold font-mono text-slate-900 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all"
-                    value={localSettings.wixCartSlug ?? ""}
-                    placeholder="/cart-page"
-                    onChange={(e) => setLocalSettings(prev => ({ ...prev, wixCartSlug: e.target.value }))}
-                  />
-                  <span className="text-[10px] text-slate-400 mt-1 block">Default URL path for Wix stores is usually <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-mono">/cart-page</code>.</span>
-                </div>
-                
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Integration Mode</label>
-                  <select
-                    className="w-full bg-slate-50 border border-slate-300 p-2.5 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all"
-                    value={localSettings.wixIntegrationMode ?? "deeplink"}
-                    onChange={(e) => setLocalSettings(prev => ({ ...prev, wixIntegrationMode: e.target.value as any }))}
-                  >
-                    <option value="deeplink">Wix Cart Deep Link (Developer / Velo Mode)</option>
-                    <option value="placeholder_product">Wix Standard Product (Zero-Code Mode)</option>
-                    <option value="velo_api">Wix Velo Headless API (Real-time Draft)</option>
-                    <option value="webhook">Custom Wix Webhook (External Sync)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Wix Store Access Token / Secret</label>
-                  <input
-                    type="password"
-                    className="w-full bg-slate-50 border border-slate-300 p-2.5 rounded-xl text-xs font-bold font-mono text-slate-900 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all"
-                    value={localSettings.wixAccessToken ?? ""}
-                    placeholder="wix_sec_••••••••••••••••"
-                    onChange={(e) => setLocalSettings(prev => ({ ...prev, wixAccessToken: e.target.value }))}
-                  />
-                </div>
-
-                {localSettings.wixIntegrationMode === "placeholder_product" && (
-                  <>
-                    <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">Wix Product ID for Custom Order</label>
-                      <input
-                        type="text"
-                        className="w-full bg-slate-50 border border-slate-300 p-2.5 rounded-xl text-xs font-bold font-mono text-slate-900"
-                        value={localSettings.wixProductId ?? ""}
-                        placeholder="e39ba1fc-8c54-46c1-a53d-2dc01c379a29"
-                        onChange={(e) => setLocalSettings(prev => ({ ...prev, wixProductId: e.target.value }))}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">Product Base Unit Price (CAD)</label>
-                      <select
-                        className="w-full bg-slate-50 border border-slate-300 p-2.5 rounded-xl text-xs font-bold text-slate-900"
-                        value={localSettings.wixBaseUnitPrice ?? 1.00}
-                        onChange={(e) => setLocalSettings(prev => ({ ...prev, wixBaseUnitPrice: parseFloat(e.target.value) }))}
-                      >
-                        <option value={1.00}>$1.00 CAD (Quantity = Total CAD Dollars)</option>
-                        <option value={0.01}>$0.01 CAD (Quantity = Total CAD Cents)</option>
-                      </select>
-                    </div>
-                  </>
-                )}
-
-                {(localSettings.wixIntegrationMode === "webhook" || localSettings.wixIntegrationMode === "velo_api") && (
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
-                      {localSettings.wixIntegrationMode === "velo_api" ? "Wix Velo Function URL Endpoint" : "Wix Webhook Endpoint URL"}
-                    </label>
-                    <input
-                      type="text"
-                      className="w-full bg-slate-50 border border-slate-300 p-2.5 rounded-xl text-xs font-bold text-slate-900"
-                      value={localSettings.wixWebhookUrl ?? ""}
-                      placeholder="https://www.goldandrosejewellery.com/_functions/syncQuote"
-                      onChange={(e) => setLocalSettings(prev => ({ ...prev, wixWebhookUrl: e.target.value }))}
-                    />
-                  </div>
-                )}
               </div>
             </div>
           </div>

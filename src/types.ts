@@ -308,14 +308,6 @@ export interface AppSettings {
   storeAddress?: string;
   storeContact?: string;
   
-  wixStoreUrl?: string;
-  wixCartSlug?: string;
-  wixAccessToken?: string;
-  wixIntegrationMode?: string;
-  wixWebhookUrl?: string;
-  wixProductId?: string;
-  wixBaseUnitPrice?: number;
-  
   retailGoldPremium?: number;
   retailSilverPremium?: number;
   retailPlatinumPremium?: number;
