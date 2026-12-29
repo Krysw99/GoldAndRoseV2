@@ -268,7 +268,7 @@ export function upgradeRingData(r: any): JewelryItem {
   base.centerStones.forEach((cs: any) => {
     if (!cs.type) cs.type = 'Diamond';
     if (!cs.origin) cs.origin = 'Lab';
-    if (!cs.shape) cs.shape = 'Round';
+    if (!cs.shape) cs.shape = cs.isSpecialtyCut ? 'Other' : 'Round';
     if (!cs.setting) cs.setting = 'Round Prongs';
   });
   if (!base.metalColor) base.metalColor = 'Yellow';

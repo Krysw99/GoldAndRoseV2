@@ -1051,6 +1051,8 @@ export default function App() {
       isWholesale,
       spotPrices: effectiveSpot,
       ...(existingTx?.stoneOrders ? { stoneOrders: existingTx.stoneOrders } : {}),
+      ...(existingTx?.confirmed !== undefined ? { confirmed: existingTx.confirmed } : {}),
+      ...(existingTx?.confirmedAt !== undefined ? { confirmedAt: existingTx.confirmedAt } : {}),
       syncPending: true
     };
 
@@ -1671,6 +1673,59 @@ export default function App() {
     }
   };
 
+  // Toggle Confirmed status for a Retail or Wholesale job in Ledger History
+  const handleToggleJobConfirmed = (type: 'retail' | 'wholesale', txId: string) => {
+    const isRetail = type === 'retail';
+    const storageKey = isRetail ? 'gr_quote_ledger' : 'gr_wholesale_ledger';
+    const collectionName = isRetail ? 'retail_ledger' : 'wholesale_ledger';
+    const setList = isRetail ? setRingQuoteTransactions : setWholesaleTransactions;
+
+    let nextConfirmed: boolean | null = null;
+    let nextConfirmedAt: number | null = null;
+
+    setList(prev => {
+      const updated = prev.map(tx => {
+        if (tx.id !== txId) return tx;
+        const confirmedVal = !tx.confirmed;
+        const confirmedTime = confirmedVal ? Date.now() : null;
+        nextConfirmed = confirmedVal;
+        nextConfirmedAt = confirmedTime;
+        return {
+          ...tx,
+          confirmed: confirmedVal,
+          confirmedAt: confirmedTime
+        };
+      });
+      safeSetLocalStorage(storageKey, updated);
+      return updated;
+    });
+
+    if (nextConfirmed !== null) {
+      // Lightweight merge write — updates only confirmed metadata without re-uploading large quote assets
+      saveDocument(collectionName, txId, {
+        confirmed: nextConfirmed,
+        confirmedAt: nextConfirmedAt
+      })
+        .then(res => {
+          if (res?.offline || res?.quotaExceeded) {
+            setList(prev => {
+              const flagged = prev.map(tx => tx.id === txId ? { ...tx, syncPending: true } : tx);
+              safeSetLocalStorage(storageKey, flagged);
+              return flagged;
+            });
+          }
+        })
+        .catch(err => {
+          console.warn("Job confirmation sync notice:", err);
+          setList(prev => {
+            const flagged = prev.map(tx => tx.id === txId ? { ...tx, syncPending: true } : tx);
+            safeSetLocalStorage(storageKey, flagged);
+            return flagged;
+          });
+        });
+    }
+  };
+
   // Sketchpad trigger handlers
   const handleSketchSave = (dataUrl: string) => {
     const isWholesale = activeTab === 'wholesale';
@@ -2070,6 +2125,7 @@ export default function App() {
               loadedFullCloudHistory={loadedFullCloudHistory}
               loadingOlderCloud={loadingOlderCloud}
               onUpdateRetailStoneOrder={handleUpdateRetailStoneOrder}
+              onToggleJobConfirmed={handleToggleJobConfirmed}
             />
           </div>
 

@@ -30,7 +30,9 @@
         "phone": { "type": "string" },
         "summary": { "type": "string" },
         "total": { "type": "string" },
-        "isWholesale": { "type": "boolean" }
+        "isWholesale": { "type": "boolean" },
+        "confirmed": { "type": "boolean" },
+        "confirmedAt": { "type": "number" }
       },
       "required": ["id", "date", "name", "total"]
     },

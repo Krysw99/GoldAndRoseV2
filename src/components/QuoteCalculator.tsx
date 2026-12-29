@@ -4445,7 +4445,7 @@ export default function QuoteCalculator({
                                   type="button"
                                   onClick={() => {
                                     playClickSound('click');
-                                    const nextShape = SPECIALTY_CUTS.includes(cs.shape) ? cs.shape : SPECIALTY_CUTS[0];
+                                    const nextShape = (cs.isSpecialtyCut && cs.shape) || SPECIALTY_CUTS.includes(cs.shape) ? cs.shape : SPECIALTY_CUTS[0];
                                     updateCenterStoneRowFields(idx, { isSpecialtyCut: true, shape: nextShape });
                                   }}
                                   className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer ${
@@ -4473,15 +4473,18 @@ export default function QuoteCalculator({
                                   <DiamondShapeIcon shape={cs.shape} className="w-full h-full" />
                                 </div>
                               </div>
-                            ) : (
+                            ) : (() => {
+                              const isOtherSpecialty = !SPECIALTY_CUTS.includes(cs.shape);
+                              const displayCutName = cs.shape?.trim() || 'Other';
+                              return (
                               <div className="space-y-2 bg-white/80 p-2.5 rounded-xl border border-amber-200/80">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-8 h-8 flex items-center justify-center bg-amber-50 border border-amber-200 rounded-lg shrink-0 p-1 text-amber-700" title={cs.shape}>
-                                    <DiamondShapeIcon shape={cs.shape} className="w-full h-full" />
+                                  <div className="w-8 h-8 flex items-center justify-center bg-amber-50 border border-amber-200 rounded-lg shrink-0 p-1 text-amber-700" title={displayCutName}>
+                                    <DiamondShapeIcon shape={displayCutName} className="w-full h-full" />
                                   </div>
                                   <div className="min-w-0">
                                     <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700/80 block">Selected Specialty Cut</span>
-                                    <span className="text-xs font-extrabold text-amber-950 truncate block">{cs.shape}</span>
+                                    <span className="text-xs font-extrabold text-amber-950 truncate block">{displayCutName}</span>
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-1.5">
@@ -4506,9 +4509,48 @@ export default function QuoteCalculator({
                                       </button>
                                     );
                                   })}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      playClickSound('click');
+                                      updateCenterStoneRowFields(idx, {
+                                        isSpecialtyCut: true,
+                                        shape: isOtherSpecialty ? cs.shape : 'Other'
+                                      });
+                                    }}
+                                    className={`col-span-2 px-2.5 py-2 rounded-lg text-[11px] font-bold text-left border transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                                      isOtherSpecialty
+                                        ? 'bg-amber-900 text-white border-amber-900 shadow-xs'
+                                        : 'bg-white text-slate-700 border-amber-200/70 hover:bg-amber-50 hover:border-amber-300'
+                                    }`}
+                                  >
+                                    <span className="flex items-center gap-1.5">
+                                      <Edit3 size={11} className={isOtherSpecialty ? 'text-amber-300' : 'text-amber-600'} />
+                                      Other (Write In)
+                                    </span>
+                                    {isOtherSpecialty && <Check size={12} className="shrink-0 text-amber-300" />}
+                                  </button>
                                 </div>
+                                {isOtherSpecialty && (
+                                  <div className="pt-1">
+                                    <input
+                                      type="text"
+                                      autoFocus
+                                      placeholder="Write custom specialty cut (e.g., Hexagon, Kite, Star Cut)..."
+                                      className="w-full bg-white border border-amber-300 p-2 rounded-lg text-xs font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
+                                      value={cs.shape === 'Other' ? '' : cs.shape}
+                                      onChange={(e) => updateCenterStoneRowFields(idx, { isSpecialtyCut: true, shape: e.target.value })}
+                                      onBlur={() => {
+                                        if (!cs.shape || !cs.shape.trim()) {
+                                          updateCenterStoneRowFields(idx, { isSpecialtyCut: true, shape: 'Other' });
+                                        }
+                                      }}
+                                    />
+                                  </div>
+                                )}
                               </div>
-                            )}
+                              );
+                            })()}
                           </div>
                         ) : (
                           <div>

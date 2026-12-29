@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { 
   Search, Trash2, Printer, FileText, X, ArrowRight, User, Phone, 
   MapPin, ShieldCheck, Mail, Calendar, Sparkles, AlertCircle,
-  ShoppingBag, Check, ExternalLink, Cpu, Copy, Info, ChevronDown, ChevronUp,
+  ShoppingBag, Check, CheckCircle2, ExternalLink, Cpu, Copy, Info, ChevronDown, ChevronUp,
   RefreshCw, Coins
 } from 'lucide-react';
 import { ScrapTransaction, QuoteTransaction, AppSettings, QuoteSession, JewelryItem, StoneOrderStatus } from '../types';
@@ -43,6 +43,7 @@ interface LedgerViewProps {
     stoneKey: string,
     patch: { status?: StoneOrderStatus; sourceTag?: string }
   ) => void;
+  onToggleJobConfirmed?: (type: 'retail' | 'wholesale', txId: string) => void;
 }
 
 interface RetailCenterStoneEntry {
@@ -360,8 +361,9 @@ function getQuoteTransactionScore(tx: QuoteTransaction, queryWords: string[], fu
   const notes = (tx.fullData?.notes || "").toLowerCase();
   const email = (tx.fullData?.cEmail || "").toLowerCase();
   const empId = (tx.employeeId || tx.fullData?.employeeId || "").toLowerCase();
+  const confirmedKeyword = tx.confirmed ? "confirmed" : "unconfirmed pending";
 
-  const combinedHeader = `${name} ${phone} ${jobNum} ${jobDesc} ${notes} ${email} ${empId}`.toLowerCase();
+  const combinedHeader = `${name} ${phone} ${jobNum} ${jobDesc} ${notes} ${email} ${empId} ${confirmedKeyword}`.toLowerCase();
   if (combinedHeader.includes(fullSearchStr)) {
     score += 500;
   }
@@ -506,11 +508,13 @@ export default function LedgerView({
   onLoadOlderRecords,
   loadedFullCloudHistory,
   loadingOlderCloud,
-  onUpdateRetailStoneOrder
+  onUpdateRetailStoneOrder,
+  onToggleJobConfirmed
 }: LedgerViewProps) {
   const [activeLedger, setActiveLedger] = useState<'scrap' | 'retail' | 'wholesale'>('retail');
   const [retailView, setRetailView] = useState<'quotes' | 'stones'>('quotes');
   const [stoneFilter, setStoneFilter] = useState<'to_order' | 'ordered' | 'all'>('to_order');
+  const [confirmedFilter, setConfirmedFilter] = useState<'all' | 'confirmed' | 'unconfirmed'>('all');
   const [search, setSearch] = useState('');
   const [selectedTx, setSelectedTx] = useState<{ type: 'scrap' | 'retail' | 'wholesale'; id: string } | null>(null);
   const [enlargeImage, setEnlargeImage] = useState<string | null>(null);
@@ -540,23 +544,57 @@ export default function LedgerView({
       .map(item => item.tx);
   }, [scrapTransactions, queryWords, fullSearchStr]);
 
+  const retailJobCounts = React.useMemo(() => {
+    let confirmed = 0;
+    for (const tx of ringQuoteTransactions) {
+      if (tx.confirmed) confirmed++;
+    }
+    return {
+      all: ringQuoteTransactions.length,
+      confirmed,
+      unconfirmed: ringQuoteTransactions.length - confirmed
+    };
+  }, [ringQuoteTransactions]);
+
+  const wholesaleJobCounts = React.useMemo(() => {
+    let confirmed = 0;
+    for (const tx of wholesaleTransactions) {
+      if (tx.confirmed) confirmed++;
+    }
+    return {
+      all: wholesaleTransactions.length,
+      confirmed,
+      unconfirmed: wholesaleTransactions.length - confirmed
+    };
+  }, [wholesaleTransactions]);
+
   const filteredRetail = React.useMemo(() => {
-    if (!fullSearchStr) return ringQuoteTransactions;
-    return ringQuoteTransactions
+    const base = ringQuoteTransactions.filter(tx => {
+      if (confirmedFilter === 'confirmed') return !!tx.confirmed;
+      if (confirmedFilter === 'unconfirmed') return !tx.confirmed;
+      return true;
+    });
+    if (!fullSearchStr) return base;
+    return base
       .map(tx => ({ tx, score: getQuoteTransactionScore(tx, queryWords, fullSearchStr) }))
       .filter(item => item.score > 0)
       .sort((a, b) => b.score - a.score)
       .map(item => item.tx);
-  }, [ringQuoteTransactions, queryWords, fullSearchStr]);
+  }, [ringQuoteTransactions, confirmedFilter, queryWords, fullSearchStr]);
 
   const filteredWholesale = React.useMemo(() => {
-    if (!fullSearchStr) return wholesaleTransactions;
-    return wholesaleTransactions
+    const base = wholesaleTransactions.filter(tx => {
+      if (confirmedFilter === 'confirmed') return !!tx.confirmed;
+      if (confirmedFilter === 'unconfirmed') return !tx.confirmed;
+      return true;
+    });
+    if (!fullSearchStr) return base;
+    return base
       .map(tx => ({ tx, score: getQuoteTransactionScore(tx, queryWords, fullSearchStr) }))
       .filter(item => item.score > 0)
       .sort((a, b) => b.score - a.score)
       .map(item => item.tx);
-  }, [wholesaleTransactions, queryWords, fullSearchStr]);
+  }, [wholesaleTransactions, confirmedFilter, queryWords, fullSearchStr]);
 
   // Retail-only studio center stones map & master queue
   const retailCenterStonesByTx = React.useMemo(() => {
@@ -618,6 +656,12 @@ export default function LedgerView({
     playClickSound('click');
     const nextStatus: StoneOrderStatus = currentStatus === 'ordered' ? 'to_order' : 'ordered';
     onUpdateRetailStoneOrder(txId, stoneKey, { status: nextStatus });
+  };
+
+  const handleToggleConfirmed = (type: 'retail' | 'wholesale', txId: string) => {
+    if (!onToggleJobConfirmed) return;
+    playClickSound('click');
+    onToggleJobConfirmed(type, txId);
   };
 
   const handleWixSync = async () => {
@@ -990,6 +1034,36 @@ export default function LedgerView({
           </div>
         )}
 
+        {/* Job Confirmation Filter Bar (Retail Quotes & Wholesale) */}
+        {((activeLedger === 'retail' && retailView === 'quotes') || activeLedger === 'wholesale') && (() => {
+          const counts = activeLedger === 'retail' ? retailJobCounts : wholesaleJobCounts;
+          return (
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg mb-3">
+              <button
+                type="button"
+                onClick={() => setConfirmedFilter('all')}
+                className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${confirmedFilter === 'all' ? 'bg-white text-brand-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                All ({counts.all})
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmedFilter('confirmed')}
+                className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${confirmedFilter === 'confirmed' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                Confirmed ({counts.confirmed})
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmedFilter('unconfirmed')}
+                className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${confirmedFilter === 'unconfirmed' ? 'bg-white text-amber-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                Unconfirmed ({counts.unconfirmed})
+              </button>
+            </div>
+          );
+        })()}
+
         {/* Transactions list queue */}
         <div className="flex-1 overflow-y-auto pr-1 space-y-2.5 hide-scrollbar">
           {activeLedger === 'retail' && retailView === 'quotes' && (
@@ -1011,15 +1085,28 @@ export default function LedgerView({
               ) : (
                 filteredRetail.map(tx => {
                   const txStones = retailCenterStonesByTx.get(tx.id) || [];
+                  const isConfirmed = !!tx.confirmed;
                   return (
                     <div
                       key={tx.id}
                       onClick={() => setSelectedTx({ type: 'retail', id: tx.id })}
-                      className={`p-3.5 rounded-xl border transition-all cursor-pointer shadow-sm flex items-center justify-between ${selectedTx?.id === tx.id ? 'bg-brand-50 border-brand-gold' : 'bg-white border-brand-100 hover:border-brand-300'}`}
+                      className={`p-3.5 rounded-xl border transition-all cursor-pointer shadow-sm flex items-center justify-between ${
+                        selectedTx?.id === tx.id
+                          ? 'bg-brand-50 border-brand-gold'
+                          : isConfirmed
+                          ? 'bg-emerald-50/40 border-emerald-200/90 hover:border-emerald-300'
+                          : 'bg-white border-brand-100 hover:border-brand-300'
+                      }`}
                     >
                       <div className="space-y-0.5 min-w-0 pr-2">
                         <p className="font-bold text-xs text-brand-900 flex items-center flex-wrap gap-1.5">
                           <span className="truncate">{tx.name || 'Unnamed Client'}</span>
+                          {isConfirmed && (
+                            <span className="inline-flex items-center gap-0.5 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded">
+                              <Check size={9} strokeWidth={3} />
+                              Confirmed
+                            </span>
+                          )}
                           {(tx.employeeId || tx.fullData?.employeeId) && (
                             <span className="bg-brand-100 text-brand-700 text-[8.5px] font-bold px-1.5 py-0.2 rounded font-mono">
                               Emp: {tx.employeeId || tx.fullData?.employeeId}
@@ -1058,12 +1145,29 @@ export default function LedgerView({
                           </div>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-black text-xs text-brand-800 font-mono tabular-nums">{tx.total}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="font-black text-xs text-brand-800 font-mono tabular-nums mr-1">{tx.total}</span>
+                        {onToggleJobConfirmed && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleConfirmed('retail', tx.id);
+                            }}
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                              isConfirmed
+                                ? 'text-emerald-600 bg-emerald-100/80 hover:bg-emerald-200/80'
+                                : 'text-brand-300 hover:text-emerald-600 hover:bg-emerald-50'
+                            }`}
+                            title={isConfirmed ? 'Job confirmed — click to unconfirm' : 'Mark job as confirmed'}
+                          >
+                            <CheckCircle2 size={14} />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); onDeleteTransaction('retail', tx.id); if(selectedTx?.id===tx.id)setSelectedTx(null); }}
-                          className="text-brand-300 hover:text-red-500 p-1.5 hover:bg-red-50 rounded-lg transition-colors"
+                          className="text-brand-300 hover:text-red-500 p-1.5 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                           title="Delete record"
                         >
                           <Trash2 size={13} />
@@ -1166,15 +1270,29 @@ export default function LedgerView({
             filteredWholesale.length === 0 ? (
               <p className="text-center text-xs text-brand-400 py-10 italic">No wholesale ledger lines found</p>
             ) : (
-              filteredWholesale.map(tx => (
+              filteredWholesale.map(tx => {
+                const isConfirmed = !!tx.confirmed;
+                return (
                 <div
                   key={tx.id}
                   onClick={() => setSelectedTx({ type: 'wholesale', id: tx.id })}
-                  className={`p-3.5 rounded-xl border transition-all cursor-pointer shadow-sm flex items-center justify-between ${selectedTx?.id === tx.id ? 'bg-green-50 border-green-300' : 'bg-white border-brand-100 hover:border-brand-300'}`}
+                  className={`p-3.5 rounded-xl border transition-all cursor-pointer shadow-sm flex items-center justify-between ${
+                    selectedTx?.id === tx.id
+                      ? 'bg-green-50 border-green-300'
+                      : isConfirmed
+                      ? 'bg-emerald-50/40 border-emerald-200/90 hover:border-emerald-300'
+                      : 'bg-white border-brand-100 hover:border-brand-300'
+                  }`}
                 >
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0 pr-2">
                     <p className="font-bold text-xs text-brand-900 flex items-center flex-wrap gap-1.5">
-                      <span>{tx.name || 'Unnamed Client'}</span>
+                      <span className="truncate">{tx.name || 'Unnamed Client'}</span>
+                      {isConfirmed && (
+                        <span className="inline-flex items-center gap-0.5 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded">
+                          <Check size={9} strokeWidth={3} />
+                          Confirmed
+                        </span>
+                      )}
                       {tx.fullData?.jobNum && (
                         <span className="bg-emerald-100 text-emerald-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded font-mono">
                           #{tx.fullData.jobNum}
@@ -1188,19 +1306,37 @@ export default function LedgerView({
                     </p>
                     <p className="text-[9px] text-brand-400 font-mono">{tx.date}</p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-black text-xs text-green-700">{tx.total}</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-black text-xs text-green-700 mr-1">{tx.total}</span>
+                    {onToggleJobConfirmed && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleConfirmed('wholesale', tx.id);
+                        }}
+                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          isConfirmed
+                            ? 'text-emerald-600 bg-emerald-100/80 hover:bg-emerald-200/80'
+                            : 'text-brand-300 hover:text-emerald-600 hover:bg-emerald-50'
+                        }`}
+                        title={isConfirmed ? 'Job confirmed — click to unconfirm' : 'Mark job as confirmed'}
+                      >
+                        <CheckCircle2 size={14} />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); onDeleteTransaction('wholesale', tx.id); if(selectedTx?.id===tx.id)setSelectedTx(null); }}
-                      className="text-brand-300 hover:text-red-500 p-1.5 hover:bg-red-50 rounded-lg transition-colors"
+                      className="text-brand-300 hover:text-red-500 p-1.5 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                       title="Delete record"
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
                 </div>
-              ))
+                );
+              })
             )
           )}
 
@@ -1283,9 +1419,17 @@ export default function LedgerView({
               }
             `}} />
             {/* Top Print Actions */}
-            <div className="flex justify-between items-center border-b border-brand-100 pb-3 mb-5 print:hidden">
-              <span className="text-[10px] font-black uppercase text-brand-400 tracking-wider">Inline Document Preview</span>
-              <div className="flex gap-2">
+            <div className="flex flex-wrap justify-between items-center gap-2 border-b border-brand-100 pb-3 mb-5 print:hidden">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black uppercase text-brand-400 tracking-wider">Inline Document Preview</span>
+                {(selectedTx.type === 'retail' || selectedTx.type === 'wholesale') && (activeTx as QuoteTransaction).confirmed && (
+                  <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+                    <Check size={10} strokeWidth={3} />
+                    Job Confirmed
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
                 {selectedTx.type === 'scrap' ? (
                   <>
                     {onLoadScrapIntoEditor && (
@@ -1311,14 +1455,42 @@ export default function LedgerView({
                     )}
                   </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => onLoadIntoEditor(activeTx.id, selectedTx.type === 'wholesale')}
-                    className="bg-brand-50 hover:bg-brand-100 text-brand-800 text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl border border-brand-200 transition-all flex items-center gap-1 shadow-sm cursor-pointer"
-                  >
-                    <FileText size={12} />
-                    Load in Editor
-                  </button>
+                  <>
+                    {onToggleJobConfirmed && (() => {
+                      const quoteTx = activeTx as QuoteTransaction;
+                      const isConfirmed = !!quoteTx.confirmed;
+                      const confirmedDateText = quoteTx.confirmedAt
+                        ? new Date(quoteTx.confirmedAt).toLocaleString()
+                        : null;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleConfirmed(selectedTx.type as 'retail' | 'wholesale', activeTx.id)}
+                          className={`text-[10px] font-black uppercase tracking-widest px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-sm cursor-pointer border ${
+                            isConfirmed
+                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700'
+                              : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                          }`}
+                          title={
+                            isConfirmed
+                              ? `Confirmed${confirmedDateText ? ` on ${confirmedDateText}` : ''} — click to unconfirm`
+                              : 'Mark this job as confirmed'
+                          }
+                        >
+                          <CheckCircle2 size={12} />
+                          {isConfirmed ? 'Confirmed' : 'Mark Confirmed'}
+                        </button>
+                      );
+                    })()}
+                    <button
+                      type="button"
+                      onClick={() => onLoadIntoEditor(activeTx.id, selectedTx.type === 'wholesale')}
+                      className="bg-brand-50 hover:bg-brand-100 text-brand-800 text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl border border-brand-200 transition-all flex items-center gap-1 shadow-sm cursor-pointer"
+                    >
+                      <FileText size={12} />
+                      Load in Editor
+                    </button>
+                  </>
                 )}
                 {(selectedTx.type === 'retail' || selectedTx.type === 'wholesale') && (
                   <button

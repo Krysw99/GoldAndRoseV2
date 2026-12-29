@@ -207,6 +207,8 @@ export interface QuoteTransaction {
     platinum: number;
   };
   stoneOrders?: Record<string, StoneOrderRecord>;
+  confirmed?: boolean;
+  confirmedAt?: number | null;
   syncPending?: boolean;
 }
 
